@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>PUG Championship | GT3-Inspired Sim Racing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg:#090909;
+    --panel:#111;
+    --orange:#ff681c;
+    --white:#f5f5f5;
+    --muted:#888;
+    --line:rgba(255,255,255,.09);
+    --font:"DM Sans",sans-serif;
+    --display:"Barlow Condensed",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--white);font-family:var(--font);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.container{width:min(1180px,calc(100% - 48px));margin:auto}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--orange);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}
+.eyebrow:before{content:"";width:24px;height:2px;background:var(--orange)}
+.section-title{font-family:var(--display);font-size:clamp(42px,6vw,68px);font-weight:800;text-transform:uppercase;line-height:.95;margin-top:15px}
+.section-description{color:var(--muted);max-width:570px;line-height:1.8;font-size:14px;margin-top:17px}
+.orange{color:var(--orange)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:14px 22px;background:var(--orange);color:#080808;font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--orange);transition:.2s;cursor:pointer}
+.btn:hover{background:#fff;border-color:#fff;transform:translateY(-2px)}
+.btn-outline{background:transparent;border-color:rgba(255,255,255,.3);color:white}
+.btn-outline:hover{color:#080808}
+
+header{height:78px;position:fixed;z-index:100;inset:0 0 auto;background:rgba(8,8,8,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.navbar{height:100%;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:39px;height:39px;display:grid;place-items:center;background:var(--orange);color:#080808;font-family:var(--display);font-size:22px;font-weight:900;transform:skew(-8deg)}
+.brand-text{font-family:var(--display);font-size:25px;font-weight:900;letter-spacing:1px;line-height:.9}
+.brand-text small{display:block;font-family:var(--font);font-size:8px;color:var(--muted);letter-spacing:3px;margin-top:6px}
+.nav-links{display:flex;align-items:center;gap:25px}
+.nav-links a{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#aaa;transition:.2s}
+.nav-links a:hover{color:var(--orange)}
+.nav-cta{padding:11px 16px;background:var(--orange);color:#080808!important}
+.menu-toggle{display:none;border:0;background:transparent;color:white;font-size:25px;cursor:pointer}
+
+.hero{min-height:750px;padding:170px 0 100px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 75% 45%,rgba(255,104,28,.12),transparent 38%),linear-gradient(115deg,#090909 0%,#0c0c0c 55%,#111 100%)}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:55px 55px;mask-image:linear-gradient(to right,transparent,black 65%);pointer-events:none}
+.hero:after{content:"";position:absolute;right:-100px;top:100px;width:570px;height:570px;border:1px solid rgba(255,104,28,.12);border-radius:50%;box-shadow:0 0 0 50px rgba(255,104,28,.018),0 0 0 100px rgba(255,104,28,.014),0 0 0 150px rgba(255,104,28,.01)}
+.hero-content{position:relative;z-index:2;max-width:760px}
+.hero-kicker{display:inline-flex;gap:10px;align-items:center;color:#bbb;font-size:11px;font-weight:800;letter-spacing:3px;margin-bottom:25px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 12px var(--orange)}
+.hero h1{font-family:var(--display);font-size:clamp(78px,13vw,155px);line-height:.76;font-weight:900;letter-spacing:-4px;text-transform:uppercase}
+.hero h1 span{display:block;color:var(--orange)}
+.hero-subtitle{margin-top:35px;max-width:510px;color:#aaa;font-size:15px;line-height:1.8}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero-bottom{display:flex;gap:45px;margin-top:75px;padding-top:24px;border-top:1px solid var(--line);max-width:650px}
+.hero-stat strong{display:block;font-family:var(--display);font-size:33px;font-weight:800}
+.hero-stat span{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.hero-index{position:absolute;right:0;bottom:65px;z-index:2;color:rgba(255,255,255,.13);font-family:var(--display);font-size:180px;font-weight:900;line-height:.8}
+
+section{padding:110px 0}
+
+.about-content{max-width:900px}
+.about-content p{margin-top:20px;color:#999;font-size:14px;line-height:1.9;max-width:780px}
+.feature-list{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:40px}
+.feature{display:flex;gap:14px;align-items:flex-start}
+.feature-icon{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;color:var(--orange);background:rgba(255,104,28,.1);font-weight:900}
+.feature strong{font-size:13px;display:block}
+.feature span{color:var(--muted);font-size:11px;display:block;margin-top:7px;line-height:1.7}
+
+.dark-section{background:#0e0e0e}
+.section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:45px}
+.division-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.division-card{position:relative;min-height:300px;padding:30px;background:#141414;border:1px solid var(--line);overflow:hidden;transition:.25s}
+.division-card:hover{transform:translateY(-6px);border-color:rgba(255,104,28,.6)}
+.division-card:after{content:"";position:absolute;right:-45px;bottom:-90px;width:220px;height:220px;border:1px solid rgba(255,255,255,.06);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.015),0 0 0 60px rgba(255,255,255,.01)}
+.division-number{color:var(--orange);font-family:var(--display);font-size:13px;font-weight:900;letter-spacing:2px}
+.division-card h3{font-family:var(--display);font-size:49px;font-weight:900;text-transform:uppercase;margin-top:45px}
+.division-card p{color:var(--muted);font-size:12px;line-height:1.7;max-width:230px;margin-top:10px}
+.division-footer{position:absolute;bottom:27px;left:30px;right:30px;padding-top:15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.division-footer span:last-child{color:var(--orange)}
+
+.format-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.format-card{padding:25px;background:var(--panel);border:1px solid var(--line)}
+.format-card .big{font-family:var(--display);font-size:48px;font-weight:900;color:var(--orange)}
+.format-card h4{font-size:12px;margin-top:12px;text-transform:uppercase;letter-spacing:1px}
+.format-card p{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.7}
+
+.schedule{margin-top:45px;border-top:1px solid var(--line)}
+.schedule-row{display:grid;grid-template-columns:90px 1fr 130px;align-items:center;gap:20px;padding:23px 12px;border-bottom:1px solid var(--line)}
+.round-number{color:var(--orange);font-family:var(--display);font-size:30px;font-weight:900}
+.schedule-row h4{font-size:15px;text-transform:uppercase}
+.schedule-row p{color:var(--muted);font-size:11px;margin-top:5px}
+.status{justify-self:end;padding:7px 10px;border:1px solid var(--line);color:#aaa;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+
+.car-panel{display:grid;grid-template-columns:1fr 1fr;background:#121212;border:1px solid var(--line);min-height:390px}
+.car-visual{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(255,104,28,.10),transparent 65%),linear-gradient(145deg,#181818,#080808)}
+.car-visual:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom right,black,transparent 90%)}
+.car-visual:after{content:"";position:absolute;bottom:0;left:0;width:65px;height:3px;background:var(--orange);box-shadow:0 0 18px rgba(255,104,28,.4)}
+.visual-line{position:absolute;width:140%;height:1px;background:rgba(255,104,28,.35);top:50%;left:-20%;transform:rotate(-28deg)}
+.visual-circle{position:absolute;width:230px;height:230px;border:1px solid rgba(255,104,28,.3);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+.visual-number{position:absolute;right:25px;top:20px;color:rgba(255,255,255,.16);font-family:var(--display);font-size:65px;font-weight:900}
+.visual-caption{position:absolute;bottom:25px;left:28px;color:#777;font-size:10px;letter-spacing:2px;font-weight:800}
+.car-info{padding:50px;display:flex;flex-direction:column;justify-content:center}
+.car-info h3{font-family:var(--display);font-size:55px;text-transform:uppercase;line-height:.95;margin-top:15px}
+.car-info p{color:var(--muted);font-size:13px;line-height:1.8;margin-top:18px}
+.car-specs{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:28px}
+.car-spec{padding-top:12px;border-top:1px solid var(--line)}
+.car-spec strong{display:block;font-family:var(--display);font-size:25px}
+.car-spec span{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;margin-top:4px;text-transform:uppercase}
+
+.rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:40px}
+.rule-card{background:#121212;border:1px solid var(--line);padding:24px}
+.rule-card h4{font-family:var(--display);font-size:24px;text-transform:uppercase;margin-bottom:14px}
+.rule-card ul{list-style:none}
+.rule-card li{color:#aaa;font-size:11px;line-height:1.7;padding:9px 0;border-top:1px solid rgba(255,255,255,.055)}
+.rule-card li:before{content:"—";color:var(--orange);margin-right:8px}
+.notice{margin-top:22px;padding:18px 20px;background:rgba(255,104,28,.07);border-left:3px solid var(--orange);color:#aaa;font-size:11px;line-height:1.8}
+
+.systems-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.system-card{background:#131313;border:1px solid var(--line);padding:25px;transition:.2s}
+.system-card:hover{border-color:rgba(255,104,28,.5)}
+.system-index{color:var(--orange);font-family:var(--display);font-size:16px;font-weight:900}
+.system-card h4{margin-top:25px;font-size:14px;text-transform:uppercase}
+.system-card p{color:var(--muted);font-size:11px;line-height:1.8;margin-top:10px}
+.system-status{display:inline-block;margin-top:20px;padding:6px 8px;border:1px solid var(--line);color:#888;font-size:8px;letter-spacing:1px;font-weight:900}
+
+/* REQUIREMENTS */
+.requirements-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:40px}
+.requirement-card{background:#121212;border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;align-items:flex-start}
+.requirement-number{font-family:var(--display);font-size:16px;font-weight:900;color:var(--orange);letter-spacing:2px}
+.requirement-card h3{font-family:var(--display);font-size:30px;text-transform:uppercase;margin-top:22px}
+.requirement-card p{color:var(--muted);font-size:12px;line-height:1.8;margin-top:12px;flex-grow:1}
+.requirement-card .btn{margin-top:22px}
+.requirement-extra{margin-top:25px;padding:25px;background:#121212;border:1px solid var(--line)}
+.requirement-extra h3{font-family:var(--display);font-size:25px;text-transform:uppercase}
+.requirement-extra p{color:var(--muted);font-size:12px;line-height:1.8;margin-top:10px}
+.requirement-extra a:not(.btn){color:var(--orange);text-decoration:underline;text-underline-offset:3px}
+
+.cta-section{text-align:center;background:radial-gradient(ellipse at center,rgba(255,104,28,.12),transparent 65%),#0e0e0e;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cta-section .eyebrow{justify-content:center}
+.cta-section h2{font-family:var(--display);font-size:clamp(50px,8vw,85px);font-weight:900;text-transform:uppercase;line-height:.9;margin-top:18px}
+.cta-section p{max-width:490px;margin:20px auto 28px;color:var(--muted);font-size:13px;line-height:1.8}
+footer{padding:45px 0;background:#080808}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:25px}
+.footer-copy{color:#666;font-size:10px;line-height:1.8}
+.footer-links{display:flex;flex-wrap:wrap;gap:20px}
+.footer-links a{font-size:10px;color:#888;font-weight:700;text-transform:uppercase}
+.footer-links a:hover{color:var(--orange)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:950px){
+.nav-links{gap:15px}
+.nav-links a{font-size:9px}
+}
+@media(max-width:850px){
+.nav-links{display:none;position:absolute;top:78px;left:0;right:0;padding:25px;background:#101010;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:22px}
+.nav-links.open{display:flex}
+.menu-toggle{display:block}
+.feature-list{grid-template-columns:1fr}
+.division-grid{grid-template-columns:1fr}
+.format-grid{grid-template-columns:1fr 1fr}
+.car-panel{grid-template-columns:1fr}
+.car-visual{min-height:270px}
+.rules-grid{grid-template-columns:1fr 1fr}
+.systems-grid{grid-template-columns:1fr 1fr}
+.requirements-grid{grid-template-columns:1fr}
+.section-heading{align-items:flex-start;flex-direction:column}
+.hero-index{font-size:100px;bottom:30px}
+}
+@media(max-width:550px){
+.container{width:min(100% - 32px,1180px)}
+.hero{min-height:690px;padding-top:145px}
+.hero h1{font-size:83px;letter-spacing:-2px}
+.hero-bottom{gap:22px}
+.hero-stat strong{font-size:27px}
+section{padding:80px 0}
+.format-grid,.rules-grid,.systems-grid{grid-template-columns:1fr}
+.schedule-row{grid-template-columns:55px 1fr;gap:12px}
+.schedule-row .status{grid-column:2;justify-self:start}
+.car-info{padding:30px 24px}
+.footer-inner{flex-direction:column;align-items:flex-start}
+.hero-index{display:none}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="container navbar">
+<a href="#home" class="brand">
+<div class="brand-mark">P</div>
+<div class="brand-text">PUG<small>CHAMPIONSHIP</small></div>
+</a>
+<nav class="nav-links" id="navLinks">
+<a href="#about">About</a>
+<a href="#championship">Championship</a>
+<a href="#calendar">Calendar</a>
+<a href="#cars">Cars</a>
+<a href="#regulations">Regulations</a>
+<a href="#systems">Systems</a>
+<a href="#requirements">Requirements</a>
+<a href="#contact" class="nav-cta">Get Involved ↗</a>
+</nav>
+<button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+</div>
+</header>
+
+<main>
+<section class="hero" id="home">
+<div class="container">
+<div class="hero-content">
+<div class="hero-kicker"><span class="live-dot"></span> GT3 INSPIRED // BEAMNG.DRIVE // BEAMMP</div>
+<h1>RACE<span>WITHOUT</span>LIMITS.</h1>
+<p class="hero-subtitle">A GT3-inspired community racing championship built around custom-engineered cars, serious competition and the possibilities of BeamNG.drive multiplayer.</p>
+<div class="hero-actions">
+<a href="#championship" class="btn">Explore the championship ↗</a>
+<a href="#about" class="btn btn-outline">Discover PUG</a>
+</div>
+<div class="hero-bottom">
+<div class="hero-stat"><strong>04</strong><span>Season 1 rounds</span></div>
+<div class="hero-stat"><strong>60<span style="font-size:18px"> MIN</span></strong><span>Race duration</span></div>
+<div class="hero-stat"><strong>42</strong><span>Maximum drivers</span></div>
+</div>
+</div>
+</div>
+<div class="hero-index">01</div>
+</section>
+
+<section id="about">
+<div class="container">
+<div class="about-content reveal">
+<div class="eyebrow">THE CHAMPIONSHIP</div>
+<h2 class="section-title">MORE THAN<br>JUST A RACE.</h2>
+<p>PUG Championship is a GT3-inspired community motorsport project bringing together custom-built vehicles, competitive racing and a structured championship experience.</p>
+<p>Every competitor brings their own engineering decisions to the grid. Cars are built in Automation, exported to BeamNG.drive and checked against the championship regulations. Racing takes place using BeamMP multiplayer.</p>
+<div class="feature-list">
+<div class="feature">
+<div class="feature-icon">01</div>
+<div><strong>Build your own car</strong><span>Design and engineer a competitive GT3-inspired vehicle in Automation.</span></div>
+</div>
+<div class="feature">
+<div class="feature-icon">02</div>
+<div><strong>Compete across divisions</strong><span>Three competitive divisions based on qualifying performance.</span></div>
+</div>
+<div class="feature">
+<div class="feature-icon">03</div>
+<div><strong>Fight for the championship</strong><span>Earn points across the season and compete for the overall title.</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="dark-section" id="championship">
+<div class="container">
+<div class="section-heading reveal">
+<div>
+<div class="eyebrow">SEASON ONE</div>
+<h2 class="section-title">THREE GRIDS.<br>ONE CHAMPION.</h2>
+<p class="section-description">Drivers are allocated into three divisions according to their open qualifying results. Each division has its own trophy, while all competitors contribute to one overall Drivers' Championship.</p>
+</div>
+</div>
+<div class="division-grid">
+<article class="division-card reveal"><div class="division-number">DIVISION 01</div><h3>Elite</h3><p>The fastest qualifying drivers. The highest level of competition.</p><div class="division-footer"><span>Positions 1–14</span><span>01 / Elite</span></div></article>
+<article class="division-card reveal"><div class="division-number">DIVISION 02</div><h3>Pro</h3><p>Competitive racing for the next group of championship contenders.</p><div class="division-footer"><span>Positions 15–28</span><span>02 / Pro</span></div></article>
+<article class="division-card reveal"><div class="division-number">DIVISION 03</div><h3>Club</h3><p>A dedicated grid for developing drivers and close racing.</p><div class="division-footer"><span>Positions 29–42</span><span>03 / Club</span></div></article>
+</div>
+<div style="margin-top:35px" class="eyebrow">CHAMPIONSHIP STRUCTURE</div>
+<div class="format-grid" style="margin-top:20px">
+<div class="format-card reveal"><div class="big">04</div><h4>Race weekends</h4><p>Four rounds make up the first championship season.</p></div>
+<div class="format-card reveal"><div class="big">60</div><h4>Minutes per race</h4><p>Each division competes in its own 60-minute race.</p></div>
+<div class="format-card reveal"><div class="big">03</div><h4>Separate races</h4><p>Elite, Pro and Club each have a dedicated race.</p></div>
+<div class="format-card reveal"><div class="big">42</div><h4>Maximum grid</h4><p>Up to 14 drivers in each division.</p></div>
+</div>
+</div>
+</section>
+
+<section id="calendar">
+<div class="container">
+<div class="eyebrow">THE SEASON</div>
+<h2 class="section-title">RACE CALENDAR.</h2>
+<p class="section-description">Four rounds. Four opportunities to score points. All rounds count towards the championship. Circuit announcements will be made when confirmed.</p>
+<div class="schedule">
+<div class="schedule-row reveal"><div class="round-number">01</div><div><h4>Round One</h4><p>Season opener · Circuit to be announced</p></div><div class="status">TBA</div></div>
+<div class="schedule-row reveal"><div class="round-number">02</div><div><h4>Round Two</h4><p>Championship round · Circuit to be announced</p></div><div class="status">TBA</div></div>
+<div class="schedule-row reveal"><div class="round-number">03</div><div><h4>Round Three</h4><p>Championship round · Circuit to be announced</p></div><div class="status">TBA</div></div>
+<div class="schedule-row reveal"><div class="round-number">04</div><div><h4>Round Four</h4><p>Season finale · Circuit to be announced</p></div><div class="status">TBA</div></div>
+</div>
+</div>
+</section>
+
+<section class="dark-section" id="cars">
+<div class="container">
+<div class="eyebrow">THE MACHINERY</div>
+<h2 class="section-title">BUILT TO RACE.</h2>
+<p class="section-description">Competitors design their own vehicles in Automation. Cars are exported into BeamNG.drive and must pass vehicle checks before competing.</p>
+<div class="car-panel reveal" style="margin-top:45px">
+<div class="car-visual">
+<div class="visual-line"></div><div class="visual-circle"></div>
+<div class="visual-number">PUG / 001</div>
+<div class="visual-caption">VEHICLE DEVELOPMENT // SEASON ONE</div>
+</div>
+<div class="car-info">
+<div class="eyebrow">CHAMPIONSHIP VEHICLE CONCEPT</div>
+<h3>PUG<br><span class="orange">MK1</span></h3>
+<p>The PUG MK1 represents the direction of the championship's vehicle development. Final vehicle specifications and approved builds will be published once confirmed.</p>
+<div class="car-specs">
+<div class="car-spec"><strong>550</strong><span>Maximum bhp</span></div>
+<div class="car-spec"><strong>3.0–5.5L</strong><span>Engine displacement</span></div>
+<div class="car-spec"><strong>RWD ONLY</strong><span>Drivetrain</span></div>
+<div class="car-spec"><strong>210</strong><span>Maximum mph</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="regulations">
+<div class="container">
+<div class="eyebrow">TECHNICAL REGULATIONS</div>
+<h2 class="section-title">BUILT WITHIN<br>THE RULES.</h2>
+<p class="section-description">PUG uses a GT3-inspired technical rulebook adapted for Automation-built vehicles and BeamNG.drive. Every vehicle must comply with the regulations and receive organiser approval.</p>
+
+<div class="rules-grid">
+<div class="rule-card reveal">
+<h4>Engine</h4>
+<ul>
+<li>6–12 cylinders</li>
+<li>3.0–5.5 litre displacement</li>
+<li>Maximum 550 bhp</li>
+<li>Naturally aspirated or turbocharged</li>
+<li>Any fuel type permitted</li>
+<li>Hybrid systems prohibited</li>
+<li>Nitrous prohibited</li>
+<li>Engine swaps prohibited</li>
+<li>Power measured using Automation engine power</li>
+</ul>
+</div>
+
+<div class="rule-card reveal">
+<h4>Performance</h4>
+<ul>
+<li>Maximum top speed 210 mph</li>
+<li>Top-speed testing procedure TBC</li>
+<li>Performance must comply with all other technical regulations</li>
+</ul>
+</div>
+
+<div class="rule-card reveal">
+<h4>Drivetrain</h4>
+<ul>
+<li>Rear-wheel drive only</li>
+<li>All-wheel drive prohibited</li>
+<li>Front-wheel drive prohibited</li>
+<li>Maximum six forward gears</li>
+<li>Manual or sequential gearbox permitted</li>
+<li>Automatic, advanced automatic and dual-clutch gearboxes prohibited</li>
+</ul>
+</div>
+
+<div class="rule-card reveal">
+<h4>Driver Aids</h4>
+<ul>
+<li>ABS permitted</li>
+<li>Traction control prohibited</li>
+<li>Electronic stability control prohibited</li>
+<li>Automation driver-aid setting must be ABS only</li>
+<li>TC + ABS setting prohibited</li>
+<li>ESC setting prohibited</li>
+</ul>
+</div>
+
+<div class="rule-card reveal">
+<h4>Chassis & Body</h4>
+<ul>
+<li>Any sports car body</li>
+<li>Suspension upgrades permitted</li>
+<li>Adjustable suspension permitted</li>
+<li>Brake upgrades permitted</li>
+<li>Wheel sizes unrestricted, subject to inspection</li>
+<li>Active and passive aero permitted</li>
+</ul>
+</div>
+
+<div class="rule-card reveal">
+<h4>Tyres & Tuning</h4>
+<ul>
+<li>Race tyres required</li>
+<li>Tuning permitted within regulations</li>
+<li>Any permitted suspension setup</li>
+<li>No individual BoP restrictions</li>
+<li>No organiser-added ballast</li>
+</ul>
+</div>
+
+<div class="rule-card reveal">
+<h4>Vehicle Integrity</h4>
+<ul>
+<li>Automation-built vehicles only</li>
+<li>BeamNG exports must be checked</li>
+<li>No additional JBeam modifications</li>
+<li>No prohibited physics modifications</li>
+<li>Realistic damage model</li>
+<li>Approved vehicle changes require rechecking</li>
+</ul>
+</div>
+</div>
+
+<div class="notice"><strong class="orange">AUTOMATION DRIVER-AID NOTICE:</strong> Competitors must select ABS only in Automation. The TC + ABS setting includes traction control, while ESC includes both traction control and ABS. These settings are not permitted. The exported vehicle will also be checked during vehicle checks.</div>
+
+<div class="notice"><strong class="orange">VEHICLE CHECKS NOTICE:</strong> Numerical specifications will be checked against submitted vehicle data where possible. Exported BeamNG files will also be inspected for prohibited changes. Some properties may require manual or in-game verification. Organiser approval is required before a vehicle is accepted.</div>
+
+<div class="notice"><strong class="orange">GT3-INSPIRED, NOT FIA-HOMOLOGATED:</strong> PUG's regulations take inspiration from real GT3 racing but are adapted for Automation and BeamNG.drive. They are not a replacement for official FIA GT3 technical regulations.</div>
+</div>
+</section>
+
+<section class="dark-section" id="systems">
+<div class="container">
+<div class="eyebrow">THE PUG ECOSYSTEM</div>
+<h2 class="section-title">A CHAMPIONSHIP<br>BUILT ON SYSTEMS.</h2>
+<p class="section-description">A connected set of tools is planned to manage racing, timing, vehicle checks and championship administration.</p>
+<div class="systems-grid">
+<div class="system-card reveal"><div class="system-index">01 / CORE</div><h4>PUG Core</h4><p>Central driver, team, manufacturer and season management.</p><span class="system-status">PLANNED</span></div>
+<div class="system-card reveal"><div class="system-index">02 / TECHNICAL</div><h4>Vehicle Checks</h4><p>Vehicle uploads, specification checks, inspection reports and approvals.</p><span class="system-status">PLANNED</span></div>
+<div class="system-card reveal"><div class="system-index">03 / TIMING</div><h4>PUG Timing</h4><p>Lap timing, valid lap detection and qualifying result submissions.</p><span class="system-status">PLANNED</span></div>
+<div class="system-card reveal"><div class="system-index">04 / RACE CONTROL</div><h4>Race Control</h4><p>Race starts, grids, penalties, track limits and results.</p><span class="system-status">PLANNED</span></div>
+<div class="system-card reveal"><div class="system-index">05 / DATA</div><h4>Championship Manager</h4><p>Points, driver standings, division trophies and team standings.</p><span class="system-status">PLANNED</span></div>
+<div class="system-card reveal"><div class="system-index">06 / COMMUNITY</div><h4>Discord Integration</h4><p>Announcements, submissions, standings, reports and driver information.</p><span class="system-status">PLANNED</span></div>
+<div class="system-card reveal"><div class="system-index">07 / ADMIN</div><h4>Organiser Dashboard</h4><p>A central web dashboard for managing drivers, cars, races and results.</p><span class="system-status">PLANNED</span></div>
+<div class="system-card reveal"><div class="system-index">08 / STRATEGY</div><h4>Pit System</h4><p>Optional pit stops, servicing and race strategy features.</p><span class="system-status">PLANNED</span></div>
+<div class="system-card reveal"><div class="system-index">09 / FUTURE</div><h4>Driver Licensing</h4><p>A future driver licensing system for additional championship structure.</p><span class="system-status">FUTURE SEASON</span></div>
+</div>
+</div>
+</section>
+
+<section id="requirements">
+<div class="container">
+<div class="eyebrow">JOIN THE GRID</div>
+<h2 class="section-title">WHAT YOU<br>NEED TO RACE.</h2>
+<p class="section-description">PUG Championship uses Automation for vehicle creation, BeamNG.drive for the driving simulation and BeamMP for online multiplayer racing.</p>
+
+<div class="requirements-grid">
+
+<div class="requirement-card reveal">
+<div class="requirement-number">01 / VEHICLE DESIGN</div>
+<h3>Automation</h3>
+<p>Required for designing and building your own championship car. All submitted vehicles must be created in Automation and exported to BeamNG.drive in accordance with the technical regulations.</p>
+<a href="https://store.steampowered.com/app/293760/Automation__The_Car_Company_Tycoon_Game/" target="_blank" rel="noopener noreferrer" class="btn">Get Automation ↗</a>
+</div>
+
+<div class="requirement-card reveal">
+<div class="requirement-number">02 / SIMULATION</div>
+<h3>BeamNG.drive</h3>
+<p>The driving simulator used for all championship races. You need a legitimate, up-to-date copy of BeamNG.drive to use BeamMP and participate in online races.</p>
+<a href="https://store.steampowered.com/app/284160/BeamNGdrive/" target="_blank" rel="noopener noreferrer" class="btn">Get BeamNG ↗</a>
+</div>
+
+<div class="requirement-card reveal">
+<div class="requirement-number">03 / MULTIPLAYER</div>
+<h3>BeamMP</h3>
+<p>The multiplayer modification that allows competitors to join the PUG Championship server and race together online. BeamMP is free to download.</p>
+<a href="https://www.beammp.com/" target="_blank" rel="noopener noreferrer" class="btn">Download BeamMP ↗</a>
+</div>
+
+</div>
+
+<div class="requirement-extra reveal">
+<h3>INTERNET & PC REQUIREMENTS</h3>
+<p><strong style="color:white">Stable internet connection:</strong> A reliable broadband connection is required for online racing. Stable Wi-Fi is acceptable, but a wired Ethernet connection is recommended where possible to reduce connection interruptions and latency.</p>
+<p><strong style="color:white">A suitable Windows PC:</strong> Your computer must be capable of running BeamNG.drive and BeamMP. BeamNG.drive currently lists 16 GB RAM and a 6 GB VRAM graphics card as minimum specifications, with 32 GB RAM and 8 GB VRAM recommended.</p>
+<p><strong style="color:white">Required software:</strong> Automation, BeamNG.drive and BeamMP. Automation is required to build your own car for PUG. The exported car itself can be driven in BeamNG without owning Automation, but PUG requires Automation-built entries.</p>
+<p style="margin-top:15px"><a href="https://www.beamng.com/game/support/portal/hardware/system-requirements/" target="_blank" rel="noopener noreferrer">View BeamNG PC requirements ↗</a></p>
+</div>
+
+<div class="notice"><strong class="orange">IMPORTANT:</strong> BeamMP is a multiplayer modification for BeamNG.drive, not a separate driving game. You must have BeamNG.drive installed and updated before installing BeamMP. BeamMP does not support pirated or outdated copies of BeamNG.drive.</div>
+</div>
+</section>
+
+<section>
+<div class="container">
+<div class="eyebrow">RACE WEEKEND</div>
+<h2 class="section-title">EVERY LAP<br>COUNTS.</h2>
+<div class="format-grid" style="margin-top:40px">
+<div class="format-card reveal"><div class="big">01</div><h4>Open Qualifying</h4><p>Drivers practise and submit their fastest valid qualifying lap.</p></div>
+<div class="format-card reveal"><div class="big">02</div><h4>Grid Allocation</h4><p>Qualifying order determines Elite, Pro and Club division placement.</p></div>
+<div class="format-card reveal"><div class="big">03</div><h4>Race Day</h4><p>Three separate 60-minute races take place on Saturday using BeamMP.</p></div>
+<div class="format-card reveal"><div class="big">04</div><h4>Championship Points</h4><p>Classified finishers score points using division-specific scales.</p></div>
+</div>
+<div class="notice">Dynamic weather and optional pit stops are part of the planned race format. Multiplayer weather synchronisation and race systems will need testing before they are confirmed for use. Detailed points tables and penalty procedures will be published in the sporting regulations.</div>
+</div>
+</section>
+
+<section class="cta-section" id="contact">
+<div class="container reveal">
+<div class="eyebrow">THE GRID IS WAITING</div>
+<h2>YOUR PLACE<br>IS ON THE GRID.</h2>
+<p>Follow the development of PUG Championship and keep an eye out for driver registration, vehicle submissions and the first season announcements.</p>
+<a href="https://discord.gg/nJb2krgfv" target="_blank" rel="noopener noreferrer" class="btn">Join the community ↗</a>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="container footer-inner">
+<div>
+<a href="#home" class="brand"><div class="brand-mark">P</div><div class="brand-text">PUG<small>CHAMPIONSHIP</small></div></a>
+<p class="footer-copy" style="margin-top:17px">© <span id="year"></span> PUG Championship.<br>A GT3-inspired independent community sim racing championship.</p>
+</div>
+<div class="footer-links">
+<a href="#about">About</a>
+<a href="#championship">Championship</a>
+<a href="#cars">Cars</a>
+<a href="#regulations">Regulations</a>
+<a href="#requirements">Requirements</a>
+<a href="https://discord.gg/nJb2krgfv" target="_blank" rel="noopener noreferrer">Discord</a>
+</div>
+</div>
+</footer>
+
+<script>
+const menuToggle=document.getElementById("menuToggle");
+const navLinks=document.getElementById("navLinks");
+
+menuToggle.addEventListener("click",()=>{
+    const isOpen=navLinks.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded",String(isOpen));
+    menuToggle.textContent=isOpen?"✕":"☰";
+});
+
+document.querySelectorAll(".nav-links a").forEach(link=>{
+    link.addEventListener("click",()=>{
+        navLinks.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded","false");
+        menuToggle.textContent="☰";
+    });
+});
+
+document.getElementById("year").textContent=new Date().getFullYear();
+
+const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+        if(entry.isIntersecting){
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+        }
+    });
+},{threshold:.12});
+
+document.querySelectorAll(".reveal").forEach(element=>observer.observe(element));
+</script>
+</body>
+</html>
